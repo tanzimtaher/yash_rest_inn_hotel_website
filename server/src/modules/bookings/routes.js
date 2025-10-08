@@ -87,6 +87,61 @@ router.get('/:id', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+// Update booking
+router.put('/:id', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const { checkIn, checkOut, adults, children, specialRequests, status } = req.body || {};
+    
+    const updateData = {};
+    if (checkIn) updateData.checkIn = new Date(checkIn);
+    if (checkOut) updateData.checkOut = new Date(checkOut);
+    if (adults !== undefined) updateData.adults = Number(adults);
+    if (children !== undefined) updateData.children = Number(children);
+    if (specialRequests !== undefined) updateData.specialRequests = specialRequests;
+    if (status) updateData.status = status;
+    
+    const updated = await prisma.booking.update({
+      where: { id },
+      data: updateData,
+      include: { guest: true, room: true, roomType: true }
+    });
+    
+    res.json(updated);
+  } catch (e) { next(e); }
+});
+
+// Delete booking
+router.delete('/:id', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    await prisma.booking.delete({ where: { id } });
+    res.json({ message: 'Booking deleted successfully' });
+  } catch (e) { next(e); }
+});
+
+// Update booking status
+router.patch('/:id/status', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const { status } = req.body || {};
+    if (!status) return res.status(400).json({ message: 'Status is required' });
+    
+    const validStatuses = ['pending', 'confirmed', 'checked_in', 'checked_out', 'cancelled'];
+    if (!validStatuses.includes(status)) {
+      return res.status(400).json({ message: 'Invalid status' });
+    }
+    
+    const updated = await prisma.booking.update({
+      where: { id },
+      data: { status },
+      include: { guest: true, room: true, roomType: true }
+    });
+    
+    res.json(updated);
+  } catch (e) { next(e); }
+});
+
 export default router;
 
 

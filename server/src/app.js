@@ -9,6 +9,8 @@ import roomsRouter from './modules/rooms/routes.js';
 import availabilityRouter from './modules/availability/routes.js';
 import bookingsRouter from './modules/bookings/routes.js';
 import paymentsRouter from './modules/payments/routes.js';
+import guestsRouter from './modules/guests/routes.js';
+import contentRouter from './modules/content/routes.js';
 
 const app = express();
 
@@ -24,6 +26,8 @@ app.use('/rooms', roomsRouter);
 app.use('/availability', availabilityRouter);
 app.use('/bookings', bookingsRouter);
 app.use('/payments', paymentsRouter);
+app.use('/guests', guestsRouter);
+app.use('/content', contentRouter);
 
 // Centralized error handler
 // eslint-disable-next-line no-unused-vars

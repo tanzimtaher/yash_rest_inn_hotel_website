@@ -221,46 +221,65 @@ async function loadBookings() {
     }
 }
 
-function loadGuests() {
-    // This would typically fetch data from an API
-    const guests = [
-        {
-            id: 'G001',
-            name: 'John Smith',
-            email: 'john@example.com',
-            phone: '+94 77 123 4567',
-            bookings: 3,
-            lastVisit: '2024-01-15',
-            status: 'active'
-        },
-        {
-            id: 'G002',
-            name: 'Sarah Johnson',
-            email: 'sarah@example.com',
-            phone: '+94 77 234 5678',
-            bookings: 1,
-            lastVisit: '2024-01-16',
-            status: 'active'
+async function loadGuests() {
+    try {
+        const response = await fetch('http://localhost:8080/guests');
+        if (!response.ok) throw new Error('Failed to load guests');
+        const data = await response.json();
+        const guests = data.guests || [];
+        
+        const tbody = document.querySelector('#guestsTableBody');
+        if (tbody) {
+            tbody.innerHTML = guests.map(guest => `
+                <tr>
+                    <td>${guest.id}</td>
+                    <td>${guest.firstName} ${guest.lastName}</td>
+                    <td>${guest.email}</td>
+                    <td>${guest.phone || ''}</td>
+                    <td>${guest._count?.bookings || 0}</td>
+                    <td>${guest.createdAt?.slice(0,10) || ''}</td>
+                    <td><span class="status active">Active</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="viewGuest('${guest.id}')">View</button>
+                        <button class="btn btn-sm btn-secondary" onclick="editGuest('${guest.id}')">Edit</button>
+                    </td>
+                </tr>
+            `).join('');
         }
-    ];
-    
-    const tbody = document.querySelector('#guestsTableBody');
-    if (tbody) {
-        tbody.innerHTML = guests.map(guest => `
-            <tr>
-                <td>${guest.id}</td>
-                <td>${guest.name}</td>
-                <td>${guest.email}</td>
-                <td>${guest.phone}</td>
-                <td>${guest.bookings}</td>
-                <td>${guest.lastVisit}</td>
-                <td><span class="status ${guest.status}">${guest.status.charAt(0).toUpperCase() + guest.status.slice(1)}</span></td>
-                <td>
-                    <button class="btn btn-sm btn-primary" onclick="viewGuest('${guest.id}')">View</button>
-                    <button class="btn btn-sm btn-secondary" onclick="editGuest('${guest.id}')">Edit</button>
-                </td>
-            </tr>
-        `).join('');
+    } catch (error) {
+        console.error('Error loading guests:', error);
+        // Fallback to static data
+        const guests = [
+            {
+                id: 'G001',
+                firstName: 'John',
+                lastName: 'Smith',
+                email: 'john@example.com',
+                phone: '+94 77 123 4567',
+                _count: { bookings: 3 },
+                createdAt: '2024-01-15T00:00:00Z',
+                status: 'active'
+            }
+        ];
+        
+        const tbody = document.querySelector('#guestsTableBody');
+        if (tbody) {
+            tbody.innerHTML = guests.map(guest => `
+                <tr>
+                    <td>${guest.id}</td>
+                    <td>${guest.firstName} ${guest.lastName}</td>
+                    <td>${guest.email}</td>
+                    <td>${guest.phone}</td>
+                    <td>${guest._count?.bookings || 0}</td>
+                    <td>${guest.createdAt?.slice(0,10) || ''}</td>
+                    <td><span class="status active">Active</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="viewGuest('${guest.id}')">View</button>
+                        <button class="btn btn-sm btn-secondary" onclick="editGuest('${guest.id}')">Edit</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
     }
 }
 
@@ -346,16 +365,50 @@ function filterBookings() {
     loadBookings();
 }
 
-function viewBooking(bookingId) {
-    // This would typically open a modal or navigate to booking details
-    console.log('Viewing booking:', bookingId);
-    alert(`Viewing booking ${bookingId}`);
+async function viewBooking(bookingId) {
+    try {
+        const response = await fetch(`http://localhost:8080/bookings/${bookingId}`);
+        if (!response.ok) throw new Error('Failed to fetch booking');
+        const booking = await response.json();
+        
+        // Show booking details in a modal or alert
+        const details = `
+Booking ID: ${booking.bookingReference}
+Guest: ${booking.guest?.firstName} ${booking.guest?.lastName}
+Email: ${booking.guest?.email}
+Phone: ${booking.guest?.phone}
+Room Type: ${booking.roomType?.name}
+Check-in: ${booking.checkIn?.slice(0,10)}
+Check-out: ${booking.checkOut?.slice(0,10)}
+Status: ${booking.status}
+Total: LKR ${booking.totalAmount?.toLocaleString()}
+        `;
+        alert(details);
+    } catch (error) {
+        console.error('Error fetching booking:', error);
+        alert('Failed to load booking details');
+    }
 }
 
-function editBooking(bookingId) {
-    // This would typically open an edit modal
-    console.log('Editing booking:', bookingId);
-    alert(`Editing booking ${bookingId}`);
+async function editBooking(bookingId) {
+    try {
+        const newStatus = prompt('Enter new status (pending/confirmed/checked_in/checked_out/cancelled):');
+        if (!newStatus) return;
+        
+        const response = await fetch(`http://localhost:8080/bookings/${bookingId}/status`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus })
+        });
+        
+        if (!response.ok) throw new Error('Failed to update booking');
+        
+        alert('Booking status updated successfully!');
+        loadBookings(); // Reload the bookings table
+    } catch (error) {
+        console.error('Error updating booking:', error);
+        alert('Failed to update booking');
+    }
 }
 
 // Room Management Functions
@@ -382,25 +435,37 @@ function deleteRoomType(roomType) {
     }
 }
 
-function saveRoom() {
-    const form = document.getElementById('roomForm');
-    const formData = new FormData(form);
-    
-    const roomData = {
-        type: formData.get('roomType'),
-        description: formData.get('roomDescription'),
-        acPrice: formData.get('acPrice'),
-        nonAcPrice: formData.get('nonAcPrice'),
-        maxAdults: formData.get('maxAdults'),
-        maxChildren: formData.get('maxChildren'),
-        amenities: Array.from(document.querySelectorAll('.amenities-checkboxes input:checked')).map(cb => cb.value)
-    };
-    
-    console.log('Saving room:', roomData);
-    
-    // This would typically make an API call to save the room
-    closeRoomModal();
-    alert('Room saved successfully!');
+async function saveRoom() {
+    try {
+        const form = document.getElementById('roomForm');
+        const formData = new FormData(form);
+        
+        const roomData = {
+            name: formData.get('roomType'),
+            description: formData.get('roomDescription'),
+            acPrice: formData.get('acPrice'),
+            nonAcPrice: formData.get('nonAcPrice'),
+            maxAdults: formData.get('maxAdults'),
+            maxChildren: formData.get('maxChildren'),
+            amenities: Array.from(document.querySelectorAll('.amenities-checkboxes input:checked')).map(cb => cb.value)
+        };
+        
+        const response = await fetch('http://localhost:8080/rooms', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(roomData)
+        });
+        
+        if (!response.ok) throw new Error('Failed to save room');
+        
+        closeRoomModal();
+        alert('Room saved successfully!');
+        // Reload room types or refresh the page
+        location.reload();
+    } catch (error) {
+        console.error('Error saving room:', error);
+        alert('Failed to save room');
+    }
 }
 
 // Guest Management Functions
@@ -412,14 +477,52 @@ function searchGuests() {
     loadGuests(); // For now, just reload
 }
 
-function viewGuest(guestId) {
-    console.log('Viewing guest:', guestId);
-    alert(`Viewing guest ${guestId}`);
+async function viewGuest(guestId) {
+    try {
+        const response = await fetch(`http://localhost:8080/guests/${guestId}`);
+        if (!response.ok) throw new Error('Failed to fetch guest');
+        const guest = await response.json();
+        
+        const details = `
+Guest ID: ${guest.id}
+Name: ${guest.firstName} ${guest.lastName}
+Email: ${guest.email}
+Phone: ${guest.phone || 'Not provided'}
+Address: ${guest.address || 'Not provided'}
+City: ${guest.city || 'Not provided'}
+Country: ${guest.country || 'Not provided'}
+Total Bookings: ${guest._count?.bookings || 0}
+        `;
+        alert(details);
+    } catch (error) {
+        console.error('Error fetching guest:', error);
+        alert('Failed to load guest details');
+    }
 }
 
-function editGuest(guestId) {
-    console.log('Editing guest:', guestId);
-    alert(`Editing guest ${guestId}`);
+async function editGuest(guestId) {
+    try {
+        const response = await fetch(`http://localhost:8080/guests/${guestId}`);
+        if (!response.ok) throw new Error('Failed to fetch guest');
+        const guest = await response.json();
+        
+        const newPhone = prompt('Enter new phone number:', guest.phone || '');
+        if (newPhone === null) return;
+        
+        const updateResponse = await fetch(`http://localhost:8080/guests/${guestId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone: newPhone })
+        });
+        
+        if (!updateResponse.ok) throw new Error('Failed to update guest');
+        
+        alert('Guest updated successfully!');
+        loadGuests(); // Reload the guests table
+    } catch (error) {
+        console.error('Error updating guest:', error);
+        alert('Failed to update guest');
+    }
 }
 
 // Content Management Functions
@@ -442,11 +545,31 @@ function showContentTab(tabName) {
     event.target.classList.add('active');
 }
 
-function saveContent(contentType) {
-    console.log('Saving content:', contentType);
-    
-    // This would typically make an API call to save content
-    alert('Content saved successfully!');
+async function saveContent(contentType) {
+    try {
+        let contentData = {};
+        
+        if (contentType === 'homepage') {
+            contentData = {
+                heroTitle: document.getElementById('heroTitle')?.value || '',
+                heroSubtitle: document.getElementById('heroSubtitle')?.value || '',
+                aboutText: document.getElementById('aboutText')?.value || ''
+            };
+        }
+        
+        const response = await fetch(`http://localhost:8080/content/${contentType}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(contentData)
+        });
+        
+        if (!response.ok) throw new Error('Failed to save content');
+        
+        alert('Content saved successfully!');
+    } catch (error) {
+        console.error('Error saving content:', error);
+        alert('Failed to save content');
+    }
 }
 
 function uploadImages() {
