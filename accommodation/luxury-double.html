@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luxury Double Room - Yash Rest Inn</title>
+  <link rel="stylesheet" href="../assets/css/style.css"><link rel="stylesheet" href="../assets/css/responsive.css">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head><body>
+  <header class="header"><nav class="navbar"><div class="nav-container"><div class="nav-logo"><div class="logo-icon"><i class="fas fa-home"></i></div><span class="logo-text">YASH REST INN</span></div><ul class="nav-menu"><li class="nav-item"><a href="../index.html" class="nav-link">Home</a></li><li class="nav-item"><a href="../accommodations.html" class="nav-link">Accommodations</a></li></ul><div class="hamburger"><span class="bar"></span><span class="bar"></span><span class="bar"></span></div></div></nav></header>
+  <section class="page-header"><div class="container"><h1>Luxury Double Room</h1></div></section>
+  <section class="accommodations"><div class="container">
+    <div class="room-detail-card">
+      <div class="room-gallery">
+        <div class="main-image"><img src="../assets/images/luxury-double-main.jpg" alt="Luxury Double" id="doubleMain"></div>
+        <div class="thumbnail-gallery">
+          <img src="../assets/images/luxury-double-1.jpg" class="thumbnail active" onclick="RoomFunctions.changeImage('doubleMain', this.src)" alt="Luxury Double view 1">
+          <img src="../assets/images/luxury-double-2.jpg" class="thumbnail" onclick="RoomFunctions.changeImage('doubleMain', this.src)" alt="Luxury Double view 2">
+          <img src="../assets/images/luxury-double-3.jpg" class="thumbnail" onclick="RoomFunctions.changeImage('doubleMain', this.src)" alt="Luxury Double view 3">
+        </div>
+      </div>
+      <div class="room-info">
+        <div class="room-header"><h3>Luxury Double Room</h3><div class="room-rating"><span class="stars">★★★★★</span><span class="rating-text">5.0</span></div></div>
+        <div class="room-description"><p>Spacious double room with premium bedding and modern amenities, ideal for couples.</p></div>
+        <div class="room-capacity"><div class="capacity-item"><i class="fas fa-users"></i><span>2 Adults</span></div><div class="capacity-item"><i class="fas fa-child"></i><span>1 Child</span></div></div>
+        <div class="room-pricing"><div class="price-option"><span class="price-label">AC:</span><span class="price-amount">6,000 LKR / 22 USD</span></div><div class="price-option"><span class="price-label">Non‑AC:</span><span class="price-amount">5,500 LKR / 20 USD</span></div></div>
+        <div class="room-amenities"><h4>Amenities</h4><div class="amenities-grid"><div class="amenity-item"><i class="fas fa-check"></i><span>Air Conditioning</span></div><div class="amenity-item"><i class="fas fa-check"></i><span>Free WiFi</span></div><div class="amenity-item"><i class="fas fa-check"></i><span>TV</span></div><div class="amenity-item"><i class="fas fa-check"></i><span>Private Bathroom</span></div><div class="amenity-item"><i class="fas fa-check"></i><span>Mini Fridge</span></div><div class="amenity-item"><i class="fas fa-check"></i><span>Room Service</span></div></div></div>
+        <div class="booking-widget"><h4>Book This Room</h4><form class="room-booking-form"><div class="form-row"><div class="form-group"><label>Check‑in *</label><input type="date" name="checkin" required></div><div class="form-group"><label>Check‑out *</label><input type="date" name="checkout" required></div></div><div class="form-row"><div class="form-group"><label>Rate</label><select name="roomType"><option value="ac">AC (6,000 LKR)</option><option value="non-ac">Non‑AC (5,500 LKR)</option></select></div><div class="form-group"><label>Guests</label><select name="guests"><option value="2">2 Guests</option><option value="3">3 Guests</option></select></div></div><button type="submit" class="btn-book">CHECK AVAILABILITY</button></form></div>
+      </div>
+    </div>
+  </div></section>
+  <footer class="footer"><div class="container"><div class="footer-bottom"><p>&copy; 2024. All rights reserved. by Yash Rest Inn</p></div></div></footer>
+  <script src="../assets/js/main.js"></script>
+  <script src="../assets/js/rooms.js"></script>
+</body></html>
+

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking — Yash Rest Inn</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/booking.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    </head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo"><div class="logo-icon"><i class="fas fa-home"></i></div><span class="logo-text">YASH REST INN</span></div>
+                <ul class="nav-menu">
+                    <li class="nav-item"><a href="index.html" class="nav-link">Home</a></li>
+                    <li class="nav-item"><a href="accommodations.html" class="nav-link">Accommodations</a></li>
+                    <li class="nav-item"><a href="offers.html" class="nav-link">Special Offers</a></li>
+                    <li class="nav-item"><a href="contact.html" class="nav-link">Contact</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <section class="booking-progress">
+        <div class="container">
+            <div class="progress-steps">
+                <div class="step active"><div class="step-number">1</div><div class="step-label">Your Stay</div></div>
+                <div class="step"><div class="step-number">2</div><div class="step-label">Guest Details</div></div>
+                <div class="step"><div class="step-number">3</div><div class="step-label">Payment</div></div>
+                <div class="step"><div class="step-number">4</div><div class="step-label">Confirmation</div></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="booking-content">
+        <div class="container">
+            <div class="booking-grid">
+                <aside class="booking-summary" aria-live="polite">
+                    <h3>Booking Summary</h3>
+                    <div class="summary-details">
+                        <div class="summary-item"><span class="label">Room:</span><span class="value" id="sumRoom">Luxury Double</span></div>
+                        <div class="summary-item"><span class="label">Rate:</span><span class="value" id="sumRate">6,000 LKR (AC)</span></div>
+                        <div class="summary-item"><span class="label">Check‑in:</span><span class="value" id="sumIn">—</span></div>
+                        <div class="summary-item"><span class="label">Check‑out:</span><span class="value" id="sumOut">—</span></div>
+                        <div class="summary-item"><span class="label">Nights:</span><span class="value" id="sumNights">—</span></div>
+                        <div class="summary-item"><span class="label">Guests:</span><span class="value" id="sumGuests">2 Adults</span></div>
+                        <div class="summary-item total"><span class="label">Total:</span><span class="value" id="sumTotal">— LKR</span></div>
+                    </div>
+                    <p style="margin-top:.75rem;font-size:.9rem">By continuing you agree to our <a href="terms.html">Terms</a>, <a href="privacy.html">Privacy</a>, and <a href="refund.html">Refund Policy</a>.</p>
+                </aside>
+
+                <main style="display:flex;flex-direction:column;gap:2rem">
+                    <section class="guest-information booking-step" id="step1">
+                        <h3>1) Your Stay</h3>
+                        <form id="stayForm" class="guest-form" novalidate>
+                            <div class="form-row">
+                                <div class="form-group"><label for="checkin">Check‑in *</label><input type="date" id="checkin" name="checkin" required></div>
+                                <div class="form-group"><label for="checkout">Check‑out *</label><input type="date" id="checkout" name="checkout" required></div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group"><label for="roomType">Room Type</label>
+                                    <select id="roomType" name="roomType">
+                                        <option value="Single Room">Single Room</option>
+                                        <option value="Luxury Double Room" selected>Luxury Double Room</option>
+                                        <option value="Deluxe Triple Room">Deluxe Triple Room</option>
+                                    </select>
+                                </div>
+                                <div class="form-group"><label for="ratePlan">Rate (AC / Non‑AC)</label>
+                                    <select id="ratePlan" name="ratePlan"><option value="ac">AC</option><option value="non-ac">Non‑AC</option></select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group"><label for="adults">Adults</label><select id="adults" name="adults"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></div>
+                                <div class="form-group"><label for="children">Children</label><select id="children" name="children"><option>0</option><option>1</option><option>2</option><option>3</option></select></div>
+                            </div>
+                            <button type="button" class="btn-book" id="toStep2">Continue</button>
+                            <p style="font-size:.9rem;color:#666">We’ll check availability and calculate your total instantly.</p>
+                        </form>
+                    </section>
+
+                    <section class="guest-information booking-step" id="step2" style="display:none">
+                        <h3>2) Guest Details</h3>
+                        <form id="guestForm" class="guest-form" novalidate>
+                            <div class="form-row"><div class="form-group"><label for="firstName">First Name *</label><input type="text" id="firstName" name="firstName" required></div>
+                            <div class="form-group"><label for="lastName">Last Name *</label><input type="text" id="lastName" name="lastName" required></div></div>
+                            <div class="form-row"><div class="form-group"><label for="email">Email *</label><input type="email" id="email" name="email" required></div>
+                            <div class="form-group"><label for="phone">Phone (Sri Lanka) *</label><input type="tel" id="phone" name="phone" placeholder="+94 7X XXX XXXX" required></div></div>
+                            <div class="form-group"><label for="specialRequests">Special Requests</label><textarea id="specialRequests" name="specialRequests" rows="3" placeholder="Honeymoon setup, late check‑in, etc."></textarea></div>
+                            <div class="form-row"><button type="button" class="btn-secondary" id="backTo1">Back</button><button type="button" class="btn-book" id="toStep3">Continue</button></div>
+                        </form>
+                    </section>
+
+                    <section class="payment-information booking-step" id="step3" style="display:none">
+                        <h3>3) Payment</h3>
+                        <form id="paymentForm" class="payment-form" novalidate>
+                            <div class="payment-methods">
+                                <h4>Select Payment Method</h4>
+                                <div class="payment-options">
+                                    <label class="payment-option"><input type="radio" name="payment_method" value="payhere" checked><div class="payment-card"><i class="fas fa-credit-card"></i><span>PayHere (Cards)</span></div></label>
+                                    <label class="payment-option"><input type="radio" name="payment_method" value="ipay"><div class="payment-card"><i class="fas fa-mobile-alt"></i><span>Ipay</span></div></label>
+                                    <label class="payment-option"><input type="radio" name="payment_method" value="frimi"><div class="payment-card"><i class="fas fa-wallet"></i><span>FriMi</span></div></label>
+                                    <label class="payment-option"><input type="radio" name="payment_method" value="mcash"><div class="payment-card"><i class="fas fa-mobile-alt"></i><span>mCash</span></div></label>
+                                    <label class="payment-option"><input type="radio" name="payment_method" value="bank_transfer"><div class="payment-card"><i class="fas fa-university"></i><span>Bank Transfer</span></div></label>
+                                </div>
+                            </div>
+
+                            <div class="payment-field" data-method="payhere"><div class="form-row">
+                                <div class="form-group"><label>Card Number *</label><input type="text" name="card_number" placeholder="1234 5678 9012 3456"></div>
+                                <div class="form-group"><label>Expiry (MM/YY) *</label><input type="text" name="expiry_date" placeholder="MM/YY"></div>
+                                <div class="form-group"><label>CVV *</label><input type="text" name="cvv" placeholder="123"></div>
+                            </div></div>
+
+                            <div class="payment-field" data-method="ipay" style="display:none"><div class="form-row">
+                                <div class="form-group"><label>Mobile Number *</label><input type="tel" name="mobile_number" placeholder="+94 7X XXX XXXX"></div>
+                                <div class="form-group"><label>OTP *</label><input type="text" name="otp" placeholder="6‑digit OTP"><button type="button" class="btn-secondary" id="sendOtp">Send OTP</button></div>
+                            </div></div>
+
+                            <div class="payment-field" data-method="frimi" style="display:none"><div class="form-row">
+                                <div class="form-group"><label>FriMi Account *</label><input type="text" name="frimi_account"></div>
+                                <div class="form-group"><label>PIN *</label><input type="password" name="frimi_pin" maxlength="6"></div>
+                            </div></div>
+
+                            <div class="payment-field" data-method="mcash" style="display:none"><div class="form-row">
+                                <div class="form-group"><label>mCash Number *</label><input type="tel" name="mcash_number" placeholder="+94 7X XXX XXXX"></div>
+                                <div class="form-group"><label>PIN *</label><input type="password" name="mcash_pin" maxlength="6"></div>
+                            </div></div>
+
+                            <div class="payment-field" data-method="bank_transfer" style="display:none"><div class="form-row">
+                                <div class="form-group"><label>Bank *</label><select name="bank"><option value="">Select Bank</option><option value="commercial">Commercial Bank of Ceylon</option><option value="peoples">People's Bank</option><option value="sampath">Sampath Bank</option><option value="hatton">Hatton National Bank</option></select></div>
+                                <div class="form-group"><label>Account Number *</label><input type="text" name="account_number"></div>
+                            </div><p class="bank-instructions">We’ll generate a reference and show bank details on the next screen.</p></div>
+
+                            <div class="form-row" style="align-items:center"><label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="agree" required> I agree to the <a href="terms.html" style="margin-left:.25rem">Terms</a>, <a href="privacy.html">Privacy</a> and <a href="refund.html">Refund Policy</a>.</label></div>
+
+                            <div class="payment-actions"><button type="button" class="btn-secondary" id="backTo2">Back</button><button type="submit" class="btn btn-primary">Pay Now</button></div>
+                        </form>
+                    </section>
+                </main>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section"><div class="footer-logo"><div class="logo-icon"><i class="fas fa-home"></i></div><span class="logo-text">YASH REST INN</span></div><p>Relax | Refresh | Repeat</p></div>
+                <div class="footer-section"><h4>Contact Us</h4><div class="contact-info"><p><i class="fas fa-map-marker-alt"></i> 270, Lewis Pl, Negombo 11410, Sri Lanka</p><p><i class="fas fa-envelope"></i> yashrestinn@gmail.com</p><p><i class="fas fa-phone"></i> +94 70 154 4362</p></div></div>
+            </div>
+            <div class="footer-bottom"><p>&copy; 2024. All rights reserved. by Yash Rest Inn</p></div>
+        </div>
+    </footer>
+
+    <script src="assets/js/main.js"></script>
+    <script>
+      const steps={s1:document.getElementById('step1'),s2:document.getElementById('step2'),s3:document.getElementById('step3')};
+      const to2=document.getElementById('toStep2'),to3=document.getElementById('toStep3'),b1=document.getElementById('backTo1'),b2=document.getElementById('backTo2');
+      const inputs=['checkin','checkout','roomType','ratePlan','adults','children'].reduce((a,id)=>(a[id]=document.getElementById(id),a),{});
+      const prices={'Single Room':{ac:4500,'non-ac':4000},'Luxury Double Room':{ac:6000,'non-ac':5500},'Deluxe Triple Room':{ac:6500,'non-ac':6000}};
+      function nights(a,b){if(!a||!b) return 0;return Math.ceil((new Date(b)-new Date(a))/(1000*3600*24));}
+      function lkr(x){return new Intl.NumberFormat('en-LK',{style:'currency',currency:'LKR',minimumFractionDigits:0}).format(x).replace('LKR','').trim()+' LKR';}
+      function refresh(){const rm=inputs.roomType.value, plan=inputs.ratePlan.value; const rate=(prices[rm]||{})[plan]||0; const n=nights(inputs.checkin.value, inputs.checkout.value); const ad=parseInt(inputs.adults.value||'2',10), ch=parseInt(inputs.children.value||'0',10); let total=rate*n + Math.max(0,ad-2)*1000*n + ch*500*n; document.getElementById('sumRoom').textContent=rm; document.getElementById('sumRate').textContent=`${lkr(rate)} (${plan.toUpperCase()})`; document.getElementById('sumIn').textContent=inputs.checkin.value||'—'; document.getElementById('sumOut').textContent=inputs.checkout.value||'—'; document.getElementById('sumNights').textContent=n>0?n:'—'; document.getElementById('sumGuests').textContent=`${ad} Adults${ch?`, ${ch} Children`:''}`; document.getElementById('sumTotal').textContent=n>0? lkr(total):'— LKR';}
+      ['change','input'].forEach(ev=>{Object.values(inputs).forEach(el=> el&&el.addEventListener(ev, refresh));}); refresh();
+      to2.addEventListener('click',()=>{if(inputs.checkin.value&&inputs.checkout.value){steps.s1.style.display='none';steps.s2.style.display='block';document.querySelectorAll('.progress-steps .step')[1].classList.add('active');}else{alert('Please select check‑in and check‑out dates.');}});
+      b1&&b1.addEventListener('click',()=>{steps.s2.style.display='none';steps.s1.style.display='block';});
+      to3.addEventListener('click',()=>{steps.s2.style.display='none';steps.s3.style.display='block';document.querySelectorAll('.progress-steps .step')[2].classList.add('active');});
+      b2&&b2.addEventListener('click',()=>{steps.s3.style.display='none';steps.s2.style.display='block';});
+      document.querySelectorAll('input[name="payment_method"]').forEach(r=>{r.addEventListener('change',()=>{document.querySelectorAll('.payment-field').forEach(f=>f.style.display='none'); const t=document.querySelector(`.payment-field[data-method="${r.value}"]`); if(t) t.style.display='block';});});
+    </script>
+</body>
+</html>

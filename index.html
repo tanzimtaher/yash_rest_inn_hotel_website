@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yash Rest Inn - Negombo Hotel | Relax | Refresh | Repeat</title>
+    <meta name="description" content="Located just a 9-minute walk from Browns Beach, Yash Rest Inn offers comfortable rooms equipped with bidet, shower, and complimentary toiletries. Experience luxury at the best price in Negombo, Sri Lanka.">
+    <meta name="keywords" content="hotel negombo, sri lanka hotel, browns beach, luxury rooms, negombo accommodation">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/responsive.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-home"></i>
+                    </div>
+                    <span class="logo-text">YASH REST INN</span>
+                </div>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#home" class="nav-link active">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="accommodations.html" class="nav-link">Accommodations</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="facilities.html" class="nav-link">Facilities & Services</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="gallery.html" class="nav-link">Gallery</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="contact.html" class="nav-link">Contact</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="terms.html" class="nav-link">Terms of Service</a>
+                    </li>
+                </ul>
+                <div class="hamburger">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-background">
+            <img src="assets/images/hero-beach.jpg" alt="Negombo Beach" class="hero-image">
+            <div class="hero-overlay"></div>
+        </div>
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 class="hero-title">Stay in the midst of nature</h1>
+                <p class="hero-subtitle">Where Comfort Meets Affordability in the Heart of Negombo</p>
+            </div>
+            <div class="booking-widget">
+                <div class="booking-form">
+                    <h3>Book Your Stay</h3>
+                    <form id="bookingForm" class="booking-form-fields">
+                        <div class="form-group">
+                            <label for="checkin">Check-in Date *</label>
+                            <input type="date" id="checkin" name="checkin" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="checkout">Check-out Date *</label>
+                            <input type="date" id="checkout" name="checkout" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="adults">Adults</label>
+                            <select id="adults" name="adults">
+                                <option value="1">1</option>
+                                <option value="2" selected>2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="children">Children</label>
+                            <select id="children" name="children">
+                                <option value="0">0</option>
+                                <option value="1" selected>1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-search">SEARCH</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about">
+        <div class="container">
+            <div class="about-content">
+                <div class="about-text">
+                    <h2>Where Serenity Meets Luxury in the Heart of Sreemangal</h2>
+                    <p>Located just a 9-minute walk from Browns Beach, Yash Rest Inn offers comfortable rooms equipped with a bidet, shower, and complimentary toiletries. It also features an on-site restaurant serving affordable breakfast, lunch, and dinner.</p>
+                    <p>Whether you're looking to relax amidst the greenery, enjoy the local culture, or explore the breathtaking landscapes, Yash Rest Inn offers a unique experience close to nature.</p>
+                    <p>Our eco-conscious approach ensures a peaceful and sustainable retreat for those seeking to reconnect with the earth, far from the distractions of modern life.</p>
+                </div>
+                <div class="about-image">
+                    <img src="assets/images/hotel-towels.jpg" alt="Yash Rest Inn Towels">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Room Types Preview -->
+    <section id="accommodations" class="rooms-preview">
+        <div class="container">
+            <div class="section-header">
+                <h2>Enjoy a staycation in the wilderness!</h2>
+                <h3>Choose the perfect retreat for your stay</h3>
+            </div>
+            <div class="rooms-grid">
+                <div class="room-card">
+                    <div class="room-image">
+                        <img src="assets/images/single-room.jpg" alt="Single Room">
+                    </div>
+                    <div class="room-info">
+                        <h4>Single Room</h4>
+                        <p>Comfortable single room with modern amenities</p>
+                        <div class="room-price">
+                            <span class="price-ac">AC: 4,500 LKR / 17 USD</span>
+                            <span class="price-non-ac">Non-AC: 4,000 LKR / 15 USD</span>
+                        </div>
+                        <a href="accommodation/single-room.html" class="btn-discover">VIEW DETAILS</a>
+                    </div>
+                </div>
+                <div class="room-card">
+                    <div class="room-image">
+                        <img src="assets/images/luxury-double.jpg" alt="Luxury Double Room">
+                    </div>
+                    <div class="room-info">
+                        <h4>Luxury Double Room</h4>
+                        <p>Spacious double room with luxury amenities</p>
+                        <div class="room-price">
+                            <span class="price-ac">AC: 6,000 LKR / 22 USD</span>
+                            <span class="price-non-ac">Non-AC: 5,500 LKR / 20 USD</span>
+                        </div>
+                        <a href="accommodation/luxury-double.html" class="btn-discover">VIEW DETAILS</a>
+                    </div>
+                </div>
+                <div class="room-card">
+                    <div class="room-image">
+                        <img src="assets/images/deluxe-triple.jpg" alt="Deluxe Triple Room">
+                    </div>
+                    <div class="room-info">
+                        <h4>Deluxe Triple Room</h4>
+                        <p>Perfect for families with three guests</p>
+                        <div class="room-price">
+                            <span class="price-ac">AC: 6,500 LKR / 25 USD</span>
+                            <span class="price-non-ac">Non-AC: 6,000 LKR / 22 USD</span>
+                        </div>
+                        <a href="accommodation/deluxe-triple.html" class="btn-discover">VIEW DETAILS</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Special Offers -->
+    <section class="special-offers">
+        <div class="container">
+            <h2>Special Offers</h2>
+            <div class="offers-grid">
+                <div class="offer-card">
+                    <h3>Couple Day Out Package</h3>
+                    <div class="offer-price">7,300 LKR</div>
+                    <ul class="offer-includes">
+                        <li>Welcome drinks</li>
+                        <li>Lunch (set menu)</li>
+                        <li>A/C Double Deluxe Room</li>
+                        <li>Evening snacks</li>
+                    </ul>
+                    <div class="offer-note">Room Only: 5,500 LKR</div>
+                </div>
+                <div class="offer-card">
+                    <h3>Day Use Package</h3>
+                    <div class="offer-price">6,000 LKR</div>
+                    <p>Perfect for day visitors</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <div class="logo-icon">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <span class="logo-text">YASH REST INN</span>
+                    </div>
+                    <p>Relax | Refresh | Repeat</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Yash Rest Inn</h4>
+                    <ul>
+                        <li><a href="contact.html">Contact Us</a></li>
+                        <li><a href="facilities.html">Facilities</a></li>
+                        <li><a href="accommodations.html">Accommodations</a></li>
+                        <li><a href="terms.html">Terms of Service</a></li>
+                        <li><a href="privacy.html">Privacy Policy</a></li>
+                        <li><a href="refund.html">Refund Policy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact Us</h4>
+                    <div class="contact-info">
+                        <p><i class="fas fa-map-marker-alt"></i> 270, Lewis Pl, Negombo 11410, Sri Lanka</p>
+                        <p><i class="fas fa-envelope"></i> yashrestinn@gmail.com</p>
+                        <p><i class="fas fa-phone"></i> +94 70 154 4362</p>
+                        <p><i class="fas fa-phone"></i> +94 31 212 1223</p>
+                        <p><i class="fas fa-globe"></i> www.yashrestinn.com</p>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024. All rights reserved. by Yash Rest Inn</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/main.js"></script>
+</body>
+</html>
