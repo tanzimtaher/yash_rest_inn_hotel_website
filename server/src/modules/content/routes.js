@@ -6,20 +6,49 @@ const router = Router();
 // Get homepage content
 router.get('/homepage', async (req, res, next) => {
   try {
-    // For now, return static content - in production, this would come from database
-    const content = {
-      heroTitle: "Stay in the midst of nature",
-      heroSubtitle: "Where Comfort Meets Affordability in the Heart of Negombo",
-      aboutText: "Located just a 9-minute walk from Browns Beach, Yash Rest Inn offers comfortable rooms equipped with a bidet, shower, and complimentary toiletries. The inn also features an on-site restaurant serving affordable breakfast, lunch, and dinner.",
-      features: [
-        "9-minute walk from Browns Beach",
-        "Comfortable rooms with modern amenities",
-        "On-site restaurant with affordable dining",
-        "Complimentary toiletries and services"
-      ]
-    };
+    // Try to get content from database first
+    const contentRows = await prisma.content.findMany({
+      where: { page: 'homepage' }
+    });
     
-    res.json(content);
+    if (contentRows.length > 0) {
+      // Convert database rows to object format
+      const content = {};
+      contentRows.forEach(row => {
+        if (!content[row.section]) content[row.section] = {};
+        content[row.section][row.key] = row.value;
+      });
+      
+      // Transform to expected format
+      const result = {
+        heroTitle: content.hero?.title || "Stay in the midst of nature",
+        heroSubtitle: content.hero?.subtitle || "Where Comfort Meets Affordability in the Heart of Negombo",
+        aboutText: content.about?.text || "Located just a 9-minute walk from Browns Beach, Yash Rest Inn offers comfortable rooms equipped with a bidet, shower, and complimentary toiletries. The inn also features an on-site restaurant serving affordable breakfast, lunch, and dinner.",
+        features: content.features ? JSON.parse(content.features.value || '[]') : [
+          "9-minute walk from Browns Beach",
+          "Comfortable rooms with modern amenities",
+          "On-site restaurant with affordable dining",
+          "Complimentary toiletries and services"
+        ]
+      };
+      
+      res.json(result);
+    } else {
+      // Fallback to static content
+      const content = {
+        heroTitle: "Stay in the midst of nature",
+        heroSubtitle: "Where Comfort Meets Affordability in the Heart of Negombo",
+        aboutText: "Located just a 9-minute walk from Browns Beach, Yash Rest Inn offers comfortable rooms equipped with a bidet, shower, and complimentary toiletries. The inn also features an on-site restaurant serving affordable breakfast, lunch, and dinner.",
+        features: [
+          "9-minute walk from Browns Beach",
+          "Comfortable rooms with modern amenities",
+          "On-site restaurant with affordable dining",
+          "Complimentary toiletries and services"
+        ]
+      };
+      
+      res.json(content);
+    }
   } catch (e) { next(e); }
 });
 
@@ -28,8 +57,51 @@ router.put('/homepage', async (req, res, next) => {
   try {
     const { heroTitle, heroSubtitle, aboutText, features } = req.body || {};
     
-    // In production, this would update the database
-    // For now, just return success
+    // Update or create content in database
+    const contentUpdates = [];
+    
+    if (heroTitle) {
+      contentUpdates.push(
+        prisma.content.upsert({
+          where: { page_section_key: { page: 'homepage', section: 'hero', key: 'title' } },
+          update: { value: heroTitle },
+          create: { page: 'homepage', section: 'hero', key: 'title', value: heroTitle }
+        })
+      );
+    }
+    
+    if (heroSubtitle) {
+      contentUpdates.push(
+        prisma.content.upsert({
+          where: { page_section_key: { page: 'homepage', section: 'hero', key: 'subtitle' } },
+          update: { value: heroSubtitle },
+          create: { page: 'homepage', section: 'hero', key: 'subtitle', value: heroSubtitle }
+        })
+      );
+    }
+    
+    if (aboutText) {
+      contentUpdates.push(
+        prisma.content.upsert({
+          where: { page_section_key: { page: 'homepage', section: 'about', key: 'text' } },
+          update: { value: aboutText },
+          create: { page: 'homepage', section: 'about', key: 'text', value: aboutText }
+        })
+      );
+    }
+    
+    if (features) {
+      contentUpdates.push(
+        prisma.content.upsert({
+          where: { page_section_key: { page: 'homepage', section: 'features', key: 'list' } },
+          update: { value: JSON.stringify(features) },
+          create: { page: 'homepage', section: 'features', key: 'list', value: JSON.stringify(features) }
+        })
+      );
+    }
+    
+    await Promise.all(contentUpdates);
+    
     const updatedContent = {
       heroTitle: heroTitle || "Stay in the midst of nature",
       heroSubtitle: heroSubtitle || "Where Comfort Meets Affordability in the Heart of Negombo",

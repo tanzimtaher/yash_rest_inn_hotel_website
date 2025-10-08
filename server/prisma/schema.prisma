@@ -79,4 +79,27 @@ model Payment {
   createdAt   DateTime @default(now())
 }
 
+model Content {
+  id          Int      @id @default(autoincrement())
+  page        String   @unique
+  section     String
+  key         String
+  value       String   @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@unique([page, section, key])
+}
+
+model GalleryImage {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  url         String
+  category    String   @default("general")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
 
