@@ -191,55 +191,33 @@ function initializeCharts() {
     }
 }
 
-function loadBookings() {
-    // This would typically fetch data from an API
-    const bookings = [
-        {
-            id: 'BK001',
-            guest: 'John Smith',
-            email: 'john@example.com',
-            phone: '+94 77 123 4567',
-            room: 'Luxury Double',
-            checkin: '2024-01-15',
-            checkout: '2024-01-17',
-            nights: 2,
-            amount: 12000,
-            status: 'confirmed'
-        },
-        {
-            id: 'BK002',
-            guest: 'Sarah Johnson',
-            email: 'sarah@example.com',
-            phone: '+94 77 234 5678',
-            room: 'Single Room',
-            checkin: '2024-01-16',
-            checkout: '2024-01-18',
-            nights: 2,
-            amount: 8000,
-            status: 'pending'
+async function loadBookings() {
+    try {
+        const res = await fetch('http://localhost:8080/bookings'); // TODO: replace with paginated admin endpoint
+        if (!res.ok) throw new Error('Failed to load bookings');
+        const bookings = await res.json();
+        const tbody = document.querySelector('#bookingsTableBody');
+        if (tbody) {
+            tbody.innerHTML = (bookings || []).map(booking => `
+                <tr>
+                    <td>${booking.bookingReference || booking.id}</td>
+                    <td>${booking.guest?.firstName || ''} ${booking.guest?.lastName || ''}</td>
+                    <td>${booking.guest?.email || ''}</td>
+                    <td>${booking.guest?.phone || ''}</td>
+                    <td>${booking.roomType?.name || ''}</td>
+                    <td>${(booking.checkIn || '').slice(0,10)}</td>
+                    <td>${(booking.checkOut || '').slice(0,10)}</td>
+                    <td>${booking.nights || ''}</td>
+                    <td>LKR ${(booking.totalAmount || 0).toLocaleString()}</td>
+                    <td><span class="status ${booking.status}">${(booking.status||'').charAt(0).toUpperCase() + (booking.status||'').slice(1)}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="viewBooking('${booking.id}')">View</button>
+                    </td>
+                </tr>
+            `).join('');
         }
-    ];
-    
-    const tbody = document.querySelector('#bookingsTableBody');
-    if (tbody) {
-        tbody.innerHTML = bookings.map(booking => `
-            <tr>
-                <td>${booking.id}</td>
-                <td>${booking.guest}</td>
-                <td>${booking.email}</td>
-                <td>${booking.phone}</td>
-                <td>${booking.room}</td>
-                <td>${booking.checkin}</td>
-                <td>${booking.checkout}</td>
-                <td>${booking.nights}</td>
-                <td>LKR ${booking.amount.toLocaleString()}</td>
-                <td><span class="status ${booking.status}">${booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}</span></td>
-                <td>
-                    <button class="btn btn-sm btn-primary" onclick="viewBooking('${booking.id}')">View</button>
-                    <button class="btn btn-sm btn-secondary" onclick="editBooking('${booking.id}')">Edit</button>
-                </td>
-            </tr>
-        `).join('');
+    } catch (e) {
+        console.error(e);
     }
 }
 

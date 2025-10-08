@@ -1,43 +1,90 @@
 import { Router } from 'express';
+import { prisma } from '../../config/db.js';
 
 const router = Router();
 
-// In-memory demo
-let seq = 1;
-const bookings = [];
-
-function calcTotal({ roomTypeId, ratePlan, nights, adults, children }) {
-  const prices = {
-    1: { ac: 4500, 'non-ac': 4000 },
-    2: { ac: 6000, 'non-ac': 5500 },
-    3: { ac: 6500, 'non-ac': 6000 }
-  };
-  const base = (prices[roomTypeId]?.[ratePlan]) || 0;
+function calcTotal(prices, ratePlan, nights, adults, children) {
+  const base = (prices?.[ratePlan]) || 0;
   const baseTotal = base * nights;
   const extraAdults = Math.max(0, (adults ?? 2) - 2) * 1000 * nights;
   const childrenFee = (children ?? 0) * 500 * nights;
   return baseTotal + extraAdults + childrenFee;
 }
 
-router.post('/', (req, res) => {
-  const { roomTypeId, ratePlan, checkIn, checkOut, adults = 2, children = 0, guest, specialRequests } = req.body || {};
-  if (!roomTypeId || !ratePlan || !checkIn || !checkOut || !guest?.firstName || !guest?.email) {
-    return res.status(400).json({ message: 'Missing required fields' });
-  }
-  const nights = Math.ceil((new Date(checkOut) - new Date(checkIn)) / (1000 * 3600 * 24));
-  if (nights <= 0) return res.status(400).json({ message: 'Invalid date range' });
-  const totalAmount = calcTotal({ roomTypeId, ratePlan, nights, adults, children });
-  const id = seq++;
-  const bookingReference = `BK-${Date.now().toString().slice(-6)}-${id}`;
-  const booking = { id, bookingReference, roomTypeId, ratePlan, checkIn, checkOut, nights, adults, children, guest, specialRequests, status: 'pending', totalAmount };
-  bookings.push(booking);
-  res.status(201).json(booking);
+router.post('/', async (req, res, next) => {
+  try {
+    const { roomTypeId, ratePlan, checkIn, checkOut, adults = 2, children = 0, guest, specialRequests } = req.body || {};
+    if (!roomTypeId || !ratePlan || !checkIn || !checkOut || !guest?.firstName || !guest?.email) {
+      return res.status(400).json({ message: 'Missing required fields' });
+    }
+    const start = new Date(checkIn); const end = new Date(checkOut);
+    const nights = Math.ceil((end - start) / (1000 * 3600 * 24));
+    if (nights <= 0) return res.status(400).json({ message: 'Invalid date range' });
+
+    const rt = await prisma.roomType.findUnique({ where: { id: Number(roomTypeId) }, select: { acPrice: true, nonAcPrice: true } });
+    if (!rt) return res.status(404).json({ message: 'Room type not found' });
+    const prices = { ac: rt.acPrice, 'non-ac': rt.nonAcPrice };
+    const totalAmount = calcTotal(prices, ratePlan, nights, adults, children);
+
+    // Find any available room of this type (simple approach)
+    const rooms = await prisma.room.findMany({ where: { roomTypeId: Number(roomTypeId), isActive: true, isMaint: false } });
+    let assignedRoomId = null;
+    for (const r of rooms) {
+      const overlaps = await prisma.booking.count({
+        where: {
+          roomId: r.id,
+          status: { in: ['confirmed', 'checked_in'] },
+          OR: [
+            { AND: [{ checkIn: { lte: start } }, { checkOut: { gt: start } }] },
+            { AND: [{ checkIn: { lt: end } }, { checkOut: { gte: end } }] },
+            { AND: [{ checkIn: { gte: start } }, { checkOut: { lte: end } }] }
+          ]
+        }
+      });
+      if (overlaps === 0) { assignedRoomId = r.id; break; }
+    }
+
+    const bookingReference = `BK-${Date.now().toString().slice(-6)}-${Math.floor(Math.random()*900+100)}`;
+    const created = await prisma.booking.create({
+      data: {
+        bookingReference,
+        guest: { create: { firstName: guest.firstName, lastName: guest.lastName ?? '', email: guest.email ?? null, phone: guest.phone ?? null } },
+        roomId: assignedRoomId,
+        roomTypeId: Number(roomTypeId),
+        ratePlan,
+        checkIn: start,
+        checkOut: end,
+        nights,
+        adults,
+        children,
+        totalAmount,
+        status: 'pending'
+      },
+      include: { guest: true }
+    });
+
+    res.status(201).json(created);
+  } catch (e) { next(e); }
 });
 
-router.get('/:id', (req, res) => {
-  const b = bookings.find(x => x.id === Number(req.params.id));
-  if (!b) return res.status(404).json({ message: 'Not found' });
-  res.json(b);
+// List bookings for admin (simple, unfiltered)
+router.get('/', async (req, res, next) => {
+  try {
+    const rows = await prisma.booking.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: { guest: true, roomType: true }
+    });
+    res.json(rows);
+  } catch (e) { next(e); }
+});
+
+router.get('/:id', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const b = await prisma.booking.findUnique({ where: { id }, include: { guest: true, room: true, roomType: true } });
+    if (!b) return res.status(404).json({ message: 'Not found' });
+    res.json(b);
+  } catch (e) { next(e); }
 });
 
 export default router;

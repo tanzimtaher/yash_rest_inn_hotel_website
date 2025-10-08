@@ -1,7 +1,17 @@
 # Yash Rest Inn API (Node.js)
 
 ## Quick start
-1. Create a `.env` file (see keys in the product brief appendix).
+1. Create a `.env` file (see keys in the product brief appendix). Example:
+```
+DATABASE_URL=mysql://USER:PASS@HOST:3306/yash_rest_inn
+JWT_ACCESS_SECRET=change_me
+JWT_REFRESH_SECRET=change_me
+PAYHERE_MERCHANT_ID=xxxxxx
+PAYHERE_MERCHANT_SECRET=xxxxxxxx
+PAYHERE_RETURN_URL=http://localhost:8080/payment/return
+PAYHERE_CANCEL_URL=http://localhost:8080/payment/cancel
+PAYHERE_NOTIFY_URL=http://localhost:8080/payments/notify
+```
 2. Install deps:
 ```
 cd server
@@ -12,6 +22,13 @@ npm install
 npm run dev
 ```
 API at `http://localhost:8080`.
+
+### Prisma & DB
+```
+npm run prisma:generate
+# For dev migrations after editing schema.prisma
+npm run prisma:migrate -- --name init
+```
 
 ## Endpoints (MVP)
 - GET /health

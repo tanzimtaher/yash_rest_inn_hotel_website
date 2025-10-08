@@ -1,22 +1,22 @@
 import { Router } from 'express';
+import { prisma } from '../../config/db.js';
 
 const router = Router();
 
-// Placeholder static list; replace with DB queries
-const roomTypes = [
-  { id: 1, name: 'Single Room', ac: 4500, nonAc: 4000 },
-  { id: 2, name: 'Luxury Double Room', ac: 6000, nonAc: 5500 },
-  { id: 3, name: 'Deluxe Triple Room', ac: 6500, nonAc: 6000 }
-];
-
-router.get('/', (req, res) => {
-  res.json(roomTypes);
+router.get('/', async (req, res, next) => {
+  try {
+    const rows = await prisma.roomType.findMany({ select: { id: true, name: true, acPrice: true, nonAcPrice: true } });
+    res.json(rows);
+  } catch (e) { next(e); }
 });
 
-router.get('/:id', (req, res) => {
-  const rt = roomTypes.find(r => r.id === Number(req.params.id));
-  if (!rt) return res.status(404).json({ message: 'Not found' });
-  res.json(rt);
+router.get('/:id', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id);
+    const row = await prisma.roomType.findUnique({ where: { id }, select: { id: true, name: true, acPrice: true, nonAcPrice: true } });
+    if (!row) return res.status(404).json({ message: 'Not found' });
+    res.json(row);
+  } catch (e) { next(e); }
 });
 
 export default router;

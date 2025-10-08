@@ -153,6 +153,79 @@
     </footer>
 
     <script src="assets/js/main.js"></script>
+    <script type="module">
+      import { checkAvailability, createBooking, createPayment } from './assets/js/api.js';
+
+      // Wire step 1 availability check
+      async function validateAvailability() {
+        const roomType = document.getElementById('roomType').value;
+        const roomTypeId = roomType === 'Single Room' ? 1 : roomType === 'Luxury Double Room' ? 2 : 3;
+        const checkIn = document.getElementById('checkin').value;
+        const checkOut = document.getElementById('checkout').value;
+        if (!checkIn || !checkOut) throw new Error('Please select dates.');
+        const res = await checkAvailability({ roomTypeId, checkIn, checkOut });
+        if (!res.available) throw new Error('Selected room is not available for these dates.');
+        return { roomTypeId, checkIn, checkOut };
+      }
+
+      // Gather booking payload from steps
+      function getBookingPayload() {
+        const roomType = document.getElementById('roomType').value;
+        const ratePlan = document.getElementById('ratePlan').value;
+        const roomTypeId = roomType === 'Single Room' ? 1 : roomType === 'Luxury Double Room' ? 2 : 3;
+        const checkIn = document.getElementById('checkin').value;
+        const checkOut = document.getElementById('checkout').value;
+        const adults = parseInt(document.getElementById('adults').value || '2', 10);
+        const children = parseInt(document.getElementById('children').value || '0', 10);
+        const guest = {
+          firstName: document.getElementById('firstName')?.value || '',
+          lastName: document.getElementById('lastName')?.value || '',
+          email: document.getElementById('email')?.value || '',
+          phone: document.getElementById('phone')?.value || ''
+        };
+        return { roomTypeId, ratePlan, checkIn, checkOut, adults, children, guest };
+      }
+
+      // Buttons
+      const to2Btn = document.getElementById('toStep2');
+      const to3Btn = document.getElementById('toStep3');
+      const paymentForm = document.getElementById('paymentForm');
+
+      to2Btn?.addEventListener('click', async () => {
+        try { await validateAvailability(); } catch (e) { alert(e.message); return; }
+        // proceed handled by existing code below
+      }, { capture: true });
+
+      let createdBookingId = null;
+      to3Btn?.addEventListener('click', async () => {
+        try {
+          const payload = getBookingPayload();
+          const booking = await createBooking(payload);
+          createdBookingId = booking.id;
+        } catch (e) {
+          alert(e.message || 'Failed to create booking');
+          return;
+        }
+        // proceed handled by existing code below
+      }, { capture: true });
+
+      paymentForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          if (!createdBookingId) {
+            const booking = await createBooking(getBookingPayload());
+            createdBookingId = booking.id;
+          }
+          const ph = await createPayment(createdBookingId);
+          // Redirect/submit to PayHere (front-end integration per PayHere docs)
+          // For now, show payload to confirm server hash
+          alert('Payment payload ready. Integrate PayHere startPayment with this data.');
+          console.log('PayHere payload', ph);
+        } catch (err) {
+          alert(err.message || 'Payment init failed');
+        }
+      });
+    </script>
     <script>
       const steps={s1:document.getElementById('step1'),s2:document.getElementById('step2'),s3:document.getElementById('step3')};
       const to2=document.getElementById('toStep2'),to3=document.getElementById('toStep3'),b1=document.getElementById('backTo1'),b2=document.getElementById('backTo2');
