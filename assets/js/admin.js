@@ -420,12 +420,86 @@ function openRoomModal() {
 function closeRoomModal() {
     const modal = document.getElementById('roomModal');
     modal.style.display = 'none';
+    // Clear form data
+    document.getElementById('roomForm').reset();
+    document.getElementById('roomForm').removeAttribute('data-room-id');
 }
 
-function editRoomType(roomType) {
-    // This would typically open the room modal with pre-filled data
+async function editRoomType(roomType) {
+    // Open the room modal with pre-filled data
     console.log('Editing room type:', roomType);
-    openRoomModal();
+    
+    try {
+        // If roomType is a string (like 'single'), we need to fetch the actual data
+        let roomData = roomType;
+        
+        if (typeof roomType === 'string') {
+            // For now, create mock data based on the string
+            // In a real app, you'd fetch this from the API
+            const mockRooms = {
+                'single': {
+                    id: 1,
+                    name: 'Single Room',
+                    description: 'Perfect for solo travelers',
+                    acPrice: 4500,
+                    nonAcPrice: 4000,
+                    maxAdults: 1,
+                    maxChildren: 0,
+                    amenities: ['AC', 'WiFi', 'TV', 'Bathroom']
+                },
+                'luxury': {
+                    id: 2,
+                    name: 'Luxury Double Room',
+                    description: 'Ideal for couples',
+                    acPrice: 6500,
+                    nonAcPrice: 6000,
+                    maxAdults: 2,
+                    maxChildren: 1,
+                    amenities: ['AC', 'WiFi', 'TV', 'Bathroom', 'Fridge']
+                },
+                'deluxe': {
+                    id: 3,
+                    name: 'Deluxe Triple Room',
+                    description: 'Great for families',
+                    acPrice: 7500,
+                    nonAcPrice: 7000,
+                    maxAdults: 3,
+                    maxChildren: 2,
+                    amenities: ['AC', 'WiFi', 'TV', 'Bathroom', 'Fridge', 'Service']
+                }
+            };
+            
+            roomData = mockRooms[roomType] || mockRooms['single'];
+        }
+        
+        // Populate form fields with existing data
+        document.getElementById('roomType').value = roomData.name || '';
+        document.getElementById('roomDescription').value = roomData.description || '';
+        document.getElementById('acPrice').value = roomData.acPrice || '';
+        document.getElementById('nonAcPrice').value = roomData.nonAcPrice || '';
+        document.getElementById('maxAdults').value = roomData.maxAdults || '';
+        document.getElementById('maxChildren').value = roomData.maxChildren || '';
+        
+        // Clear and set amenities checkboxes
+        document.querySelectorAll('.amenities-checkboxes input').forEach(checkbox => {
+            checkbox.checked = false;
+        });
+        
+        if (roomData.amenities && Array.isArray(roomData.amenities)) {
+            roomData.amenities.forEach(amenity => {
+                const checkbox = document.querySelector(`.amenities-checkboxes input[value="${amenity}"]`);
+                if (checkbox) checkbox.checked = true;
+            });
+        }
+        
+        // Store the room ID for updating
+        document.getElementById('roomForm').dataset.roomId = roomData.id;
+        
+        openRoomModal();
+    } catch (error) {
+        console.error('Error loading room data:', error);
+        alert('Failed to load room data');
+    }
 }
 
 function deleteRoomType(roomType) {
@@ -437,24 +511,55 @@ function deleteRoomType(roomType) {
 
 async function saveRoom() {
     try {
-        const form = document.getElementById('roomForm');
-        const formData = new FormData(form);
+        // Validate required fields
+        const name = document.getElementById('roomType').value.trim();
+        const acPrice = document.getElementById('acPrice').value;
+        const nonAcPrice = document.getElementById('nonAcPrice').value;
+        
+        if (!name) {
+            alert('Room type name is required');
+            return;
+        }
+        
+        if (!acPrice || isNaN(acPrice) || acPrice <= 0) {
+            alert('Valid AC price is required');
+            return;
+        }
+        
+        if (!nonAcPrice || isNaN(nonAcPrice) || nonAcPrice <= 0) {
+            alert('Valid Non-AC price is required');
+            return;
+        }
         
         const roomData = {
-            name: formData.get('roomType'),
-            description: formData.get('roomDescription'),
-            acPrice: formData.get('acPrice'),
-            nonAcPrice: formData.get('nonAcPrice'),
-            maxAdults: formData.get('maxAdults'),
-            maxChildren: formData.get('maxChildren'),
+            name: name,
+            description: document.getElementById('roomDescription').value.trim(),
+            acPrice: parseInt(acPrice),
+            nonAcPrice: parseInt(nonAcPrice),
+            maxAdults: parseInt(document.getElementById('maxAdults').value) || 2,
+            maxChildren: parseInt(document.getElementById('maxChildren').value) || 0,
             amenities: Array.from(document.querySelectorAll('.amenities-checkboxes input:checked')).map(cb => cb.value)
         };
         
-        const response = await fetch('http://localhost:8080/rooms', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(roomData)
-        });
+        const form = document.getElementById('roomForm');
+        const roomId = form.dataset.roomId;
+        
+        let response;
+        if (roomId) {
+            // Update existing room
+            response = await fetch(`http://localhost:8080/rooms/${roomId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(roomData)
+            });
+        } else {
+            // Create new room
+            response = await fetch('http://localhost:8080/rooms', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(roomData)
+            });
+        }
         
         if (!response.ok) throw new Error('Failed to save room');
         

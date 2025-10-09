@@ -62,41 +62,81 @@ router.put('/homepage', async (req, res, next) => {
     
     if (heroTitle) {
       contentUpdates.push(
-        prisma.content.upsert({
-          where: { page_section_key: { page: 'homepage', section: 'hero', key: 'title' } },
-          update: { value: heroTitle },
-          create: { page: 'homepage', section: 'hero', key: 'title', value: heroTitle }
-        })
+        (async () => {
+          const existing = await prisma.content.findFirst({
+            where: { page: 'homepage', section: 'hero', key: 'title' }
+          });
+          if (existing) {
+            return prisma.content.update({
+              where: { id: existing.id },
+              data: { value: heroTitle }
+            });
+          } else {
+            return prisma.content.create({
+              data: { page: 'homepage', section: 'hero', key: 'title', value: heroTitle }
+            });
+          }
+        })()
       );
     }
     
     if (heroSubtitle) {
       contentUpdates.push(
-        prisma.content.upsert({
-          where: { page_section_key: { page: 'homepage', section: 'hero', key: 'subtitle' } },
-          update: { value: heroSubtitle },
-          create: { page: 'homepage', section: 'hero', key: 'subtitle', value: heroSubtitle }
-        })
+        (async () => {
+          const existing = await prisma.content.findFirst({
+            where: { page: 'homepage', section: 'hero', key: 'subtitle' }
+          });
+          if (existing) {
+            return prisma.content.update({
+              where: { id: existing.id },
+              data: { value: heroSubtitle }
+            });
+          } else {
+            return prisma.content.create({
+              data: { page: 'homepage', section: 'hero', key: 'subtitle', value: heroSubtitle }
+            });
+          }
+        })()
       );
     }
     
     if (aboutText) {
       contentUpdates.push(
-        prisma.content.upsert({
-          where: { page_section_key: { page: 'homepage', section: 'about', key: 'text' } },
-          update: { value: aboutText },
-          create: { page: 'homepage', section: 'about', key: 'text', value: aboutText }
-        })
+        (async () => {
+          const existing = await prisma.content.findFirst({
+            where: { page: 'homepage', section: 'about', key: 'text' }
+          });
+          if (existing) {
+            return prisma.content.update({
+              where: { id: existing.id },
+              data: { value: aboutText }
+            });
+          } else {
+            return prisma.content.create({
+              data: { page: 'homepage', section: 'about', key: 'text', value: aboutText }
+            });
+          }
+        })()
       );
     }
     
     if (features) {
       contentUpdates.push(
-        prisma.content.upsert({
-          where: { page_section_key: { page: 'homepage', section: 'features', key: 'list' } },
-          update: { value: JSON.stringify(features) },
-          create: { page: 'homepage', section: 'features', key: 'list', value: JSON.stringify(features) }
-        })
+        (async () => {
+          const existing = await prisma.content.findFirst({
+            where: { page: 'homepage', section: 'features', key: 'list' }
+          });
+          if (existing) {
+            return prisma.content.update({
+              where: { id: existing.id },
+              data: { value: JSON.stringify(features) }
+            });
+          } else {
+            return prisma.content.create({
+              data: { page: 'homepage', section: 'features', key: 'list', value: JSON.stringify(features) }
+            });
+          }
+        })()
       );
     }
     

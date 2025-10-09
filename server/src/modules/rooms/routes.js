@@ -5,17 +5,54 @@ const router = Router();
 
 router.get('/', async (req, res, next) => {
   try {
-    const rows = await prisma.roomType.findMany({ select: { id: true, name: true, acPrice: true, nonAcPrice: true } });
-    res.json(rows);
+    const rows = await prisma.roomType.findMany({ 
+      select: { 
+        id: true, 
+        name: true, 
+        acPrice: true, 
+        nonAcPrice: true,
+        description: true,
+        maxAdults: true,
+        maxChildren: true,
+        amenities: true
+      } 
+    });
+    
+    // Parse amenities JSON strings back to arrays
+    const processedRows = rows.map(row => ({
+      ...row,
+      amenities: row.amenities ? JSON.parse(row.amenities) : []
+    }));
+    
+    res.json(processedRows);
   } catch (e) { next(e); }
 });
 
 router.get('/:id', async (req, res, next) => {
   try {
     const id = Number(req.params.id);
-    const row = await prisma.roomType.findUnique({ where: { id }, select: { id: true, name: true, acPrice: true, nonAcPrice: true } });
+    const row = await prisma.roomType.findUnique({ 
+      where: { id }, 
+      select: { 
+        id: true, 
+        name: true, 
+        acPrice: true, 
+        nonAcPrice: true,
+        description: true,
+        maxAdults: true,
+        maxChildren: true,
+        amenities: true
+      } 
+    });
     if (!row) return res.status(404).json({ message: 'Not found' });
-    res.json(row);
+    
+    // Parse amenities JSON string back to array
+    const processedRow = {
+      ...row,
+      amenities: row.amenities ? JSON.parse(row.amenities) : []
+    };
+    
+    res.json(processedRow);
   } catch (e) { next(e); }
 });
 
@@ -36,7 +73,7 @@ router.post('/', async (req, res, next) => {
         description: description || null,
         maxAdults: Number(maxAdults) || 2,
         maxChildren: Number(maxChildren) || 0,
-        amenities: amenities || []
+        amenities: amenities ? JSON.stringify(amenities) : null
       }
     });
     
@@ -57,7 +94,7 @@ router.put('/:id', async (req, res, next) => {
     if (description !== undefined) updateData.description = description;
     if (maxAdults !== undefined) updateData.maxAdults = Number(maxAdults);
     if (maxChildren !== undefined) updateData.maxChildren = Number(maxChildren);
-    if (amenities !== undefined) updateData.amenities = amenities;
+    if (amenities !== undefined) updateData.amenities = amenities ? JSON.stringify(amenities) : null;
     
     const updated = await prisma.roomType.update({
       where: { id },
